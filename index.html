@@ -2,82 +2,558 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Latihan flashcard, kuis solo & duel 2 orang, serta tabel referensi lengkap anion dan kation kimia.">
+  <title>Anion &amp; Kation — Latihan &amp; Kuis Kimia</title>
 
-  <title>Anion Kation Test Generator</title>
-
-  <!-- Custom Styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-  <div class="wrap">
-    <h1 class="ion">
-      
-    </h1>
-    <div class="namei">
-      
-    </div>
-  </div>
-  
-  <div class="reload">
-    Ganti
-  </div>
-    <div class="tes">
-      <div class="mulai-tes">
-        Tes
-      </div>
-      <div class="pilihan-tes">
-        <div class='itemt' onclick="inputtes(1)">sendiri</div>
-        <div class='itemt' onclick="inputtes(2)">2 orang </div>
-      </div>
-      
-      <div class="inputnama">
-        <div class="solo">
-          <label for="namas">nama</label>
-          <input type="text" id="namas" class="fnama">
-          <label for="waktus">waktu</label>
-          <input type="number" id="waktus" class="fnama">
-        </div>
-        <div class="duo">
-          <label for="nama1">player 1</label>
-          <input type="text" id="nama1" class="fnama">
-          <label for="nama2">player 2</label>
-          <input type="text" id="nama2" class="fnama">
-        </div>
-      </div>
-      
-      <div class="gas-tes" onclick="gastes()">
-        Gas
-      </div>
-      
-      
-      <div class="skor">
-        
-      </div>
-      
-      
-<div class="nameit">
+  <a href="#main-content" class="skip-link visually-hidden">Lewati ke konten utama</a>
 
-</div>
-      
-<div class="cek">
-    <div class="benar-tes" onclick="benartes()">
-      Benar
-    </div>
-    <div class="salah-tes" onclick="salahtes()">
-      Salah
-    </div>
-</div>
-      
-      <div id="timer">
-        
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">±</span>
+        <div>
+          <h1 class="brand-title">Anion &amp; Kation</h1>
+          <p class="brand-subtitle" id="deck-summary">79 ion kimia terverifikasi</p>
+        </div>
       </div>
-    </div>
-    
-  <!-- Project -->
+
+      <button
+        type="button"
+        id="theme-toggle"
+        class="icon-btn"
+        aria-label="Ganti tema terang atau gelap"
+        title="Ganti tema"
+      >
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <nav class="tab-nav" aria-label="Mode utama" role="tablist">
+      <button type="button" class="tab-btn" role="tab" id="tab-flashcard" aria-controls="panel-flashcard" aria-selected="true" data-tab="flashcard">
+        Flashcard
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="false" data-tab="quiz">
+        Tes
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-mabar" aria-controls="panel-mabar" aria-selected="false" data-tab="mabar">
+        Mabar
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-reference" aria-controls="panel-reference" aria-selected="false" data-tab="reference">
+        Daftar Ion
+      </button>
+    </nav>
+
+    <main id="main-content" tabindex="-1">
+      <!-- ==================== PANEL: FLASHCARD ==================== -->
+      <section id="panel-flashcard" class="tab-panel" role="tabpanel" aria-labelledby="tab-flashcard">
+        <div class="toolbar">
+          <div class="chip-group" role="group" aria-label="Filter jenis ion">
+            <button type="button" class="chip is-active" data-fc-filter="all" aria-pressed="true">Semua</button>
+            <button type="button" class="chip" data-fc-filter="anion" aria-pressed="false">Anion</button>
+            <button type="button" class="chip" data-fc-filter="kation" aria-pressed="false">Kation</button>
+            <button type="button" class="chip" data-fc-filter="starred" aria-pressed="false">
+              Sulit <span class="chip-count" id="fc-starred-count">0</span>
+            </button>
+          </div>
+
+          <label class="select-wrap" for="fc-direction">
+            <span class="visually-hidden">Arah kartu</span>
+            <select id="fc-direction">
+              <option value="random">Arah: Acak</option>
+              <option value="formula-to-name">Rumus → Nama</option>
+              <option value="name-to-formula">Nama → Rumus</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="progress-row">
+          <span id="fc-progress-text">Kartu 1 dari 79</span>
+          <span class="progress-track" aria-hidden="true">
+            <span class="progress-fill" id="fc-progress-bar"></span>
+          </span>
+          <button type="button" class="text-btn" id="fc-shuffle-btn">Acak ulang</button>
+        </div>
+
+        <div id="fc-empty" class="empty-state" hidden>
+          <p>Belum ada ion yang ditandai sulit.</p>
+          <p class="muted">Tekan ikon bintang pada kartu atau di Daftar Ion untuk menambahkannya ke sini.</p>
+          <button type="button" class="btn btn-secondary" id="fc-reset-filter-btn">Tampilkan semua ion</button>
+        </div>
+
+        <div id="fc-stage" class="card-stage">
+          <div class="flashcard-wrap">
+            <button
+              type="button"
+              id="flashcard"
+              class="flashcard"
+              aria-pressed="false"
+              aria-label="Balik kartu ion"
+            >
+              <div class="flashcard-inner">
+                <div class="flashcard-face flashcard-front">
+                  <div class="card-meta">
+                    <span class="ion-badge" id="fc-front-badge">Anion</span>
+                    <span class="card-prompt-label" id="fc-front-label">Rumus</span>
+                  </div>
+                  <div class="card-main" id="fc-front-main">Cl<sup>−</sup></div>
+                  <p class="card-hint">Klik kartu atau tekan Spasi untuk melihat jawaban</p>
+                </div>
+
+                <div class="flashcard-face flashcard-back">
+                  <div class="card-meta">
+                    <span class="ion-badge" id="fc-back-badge">Anion</span>
+                    <span class="card-prompt-label" id="fc-back-label">Nama</span>
+                  </div>
+                  <div class="card-main" id="fc-back-main">Klorida</div>
+                  <p class="card-alt" id="fc-back-alt" hidden></p>
+                  <p class="card-note" id="fc-back-note" hidden></p>
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              id="fc-star-btn"
+              class="star-float-btn"
+              aria-pressed="false"
+              aria-label="Tandai ion sebagai sulit"
+              title="Tandai sulit"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M12 2.5l2.9 6.1 6.7.9-4.9 4.7 1.2 6.6L12 17.6 6.1 20.8l1.2-6.6-4.9-4.7 6.7-.9L12 2.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="fc-actions">
+            <button type="button" class="btn btn-secondary" id="fc-prev-btn">Sebelumnya</button>
+            <button type="button" class="btn btn-primary" id="fc-flip-btn">Balik Kartu</button>
+            <button type="button" class="btn btn-secondary" id="fc-next-btn">Berikutnya</button>
+          </div>
+
+          <p class="shortcut-hint" aria-hidden="true">
+            Pintasan keyboard: <kbd>←</kbd> Sebelumnya · <kbd>Spasi</kbd> Balik · <kbd>→</kbd> Berikutnya · <kbd>F</kbd> Tandai sulit
+          </p>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL: QUIZ / TES ==================== -->
+      <section id="panel-quiz" class="tab-panel" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+        <!-- Setup View -->
+        <form id="quiz-setup" class="surface-panel" novalidate>
+          <div class="panel-head">
+            <h2>Pengaturan Tes</h2>
+            <p class="muted">Latihan sendiri atau duel bergantian 2 orang.</p>
+          </div>
+
+          <fieldset class="field-group">
+            <legend class="field-label">Mode pemain</legend>
+            <div class="segmented" role="radiogroup">
+              <label class="seg-option">
+                <input type="radio" name="player-mode" value="solo" checked>
+                <span>Sendiri</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="player-mode" value="duo">
+                <span>2 Orang (Duel)</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend class="field-label">Format jawaban</legend>
+            <div class="segmented" role="radiogroup">
+              <label class="seg-option">
+                <input type="radio" name="quiz-format" value="mcq" checked>
+                <span>Pilihan Ganda</span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="quiz-format" value="oral">
+                <span>Lisan / Mandiri</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="solo-fields" class="form-row">
+            <div class="field">
+              <label for="input-solo-name" class="field-label">Nama pemain</label>
+              <input type="text" id="input-solo-name" placeholder="Pemain" maxlength="24" autocomplete="given-name">
+            </div>
+          </div>
+
+          <div id="duo-fields" class="form-row two-col" hidden>
+            <div class="field">
+              <label for="input-p1-name" class="field-label">Pemain 1</label>
+              <input type="text" id="input-p1-name" placeholder="Pemain 1" maxlength="24">
+            </div>
+            <div class="field">
+              <label for="input-p2-name" class="field-label">Pemain 2</label>
+              <input type="text" id="input-p2-name" placeholder="Pemain 2" maxlength="24">
+            </div>
+          </div>
+
+          <div class="form-row three-col">
+            <div class="field">
+              <label for="quiz-filter" class="field-label">Cakupan ion</label>
+              <select id="quiz-filter">
+                <option value="all">Semua (79)</option>
+                <option value="anion">Anion (44)</option>
+                <option value="kation">Kation (35)</option>
+                <option value="starred" id="quiz-starred-option">Sulit (0)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="quiz-direction" class="field-label">Arah soal</label>
+              <select id="quiz-direction">
+                <option value="random">Acak</option>
+                <option value="formula-to-name">Rumus → Nama</option>
+                <option value="name-to-formula">Nama → Rumus</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="quiz-count" class="field-label" id="quiz-count-label">Jumlah soal</label>
+              <select id="quiz-count">
+                <option value="10">10 soal</option>
+                <option value="20">20 soal</option>
+                <option value="all">Semua ion</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field">
+              <label for="quiz-timer" class="field-label">Waktu per soal (detik)</label>
+              <input type="number" id="quiz-timer" min="0" max="60" value="8" aria-describedby="timer-hint">
+              <span id="timer-hint" class="field-hint">Isi 0 untuk tanpa batas waktu.</span>
+            </div>
+
+            <div class="best-score-box" id="best-score-box">
+              <span class="field-label">Rekor Solo Terbaik</span>
+              <span class="best-score-value" id="best-score-value">—</span>
+            </div>
+          </div>
+
+          <p id="quiz-setup-error" class="form-error" role="alert" hidden></p>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Mulai Tes</button>
+        </form>
+
+        <!-- Active Quiz View -->
+        <div id="quiz-active" class="surface-panel" hidden>
+          <div class="quiz-topbar">
+            <div class="quiz-meta">
+              <span id="quiz-progress-label">Soal 1 / 10</span>
+              <span id="quiz-turn-badge" class="turn-badge" hidden>Giliran Pemain 1</span>
+            </div>
+            <button type="button" class="text-btn danger-link" id="quiz-stop-btn">Akhiri</button>
+          </div>
+
+          <div id="quiz-scoreboard" class="scoreboard"></div>
+
+          <div id="quiz-timer-wrap" class="timer-wrap" hidden>
+            <div class="timer-track" aria-hidden="true">
+              <div class="timer-fill" id="quiz-timer-fill"></div>
+            </div>
+            <span class="timer-number" id="quiz-timer-number">8</span>
+          </div>
+
+          <div class="quiz-card">
+            <div class="card-meta">
+              <span class="ion-badge" id="quiz-ion-badge">Anion</span>
+              <span class="card-prompt-label" id="quiz-prompt-label">Apa nama ion ini?</span>
+            </div>
+            <div class="quiz-question" id="quiz-question">Cl<sup>−</sup></div>
+            <p class="quiz-reveal" id="quiz-reveal" hidden></p>
+          </div>
+
+          <!-- Multiple Choice Controls -->
+          <div id="quiz-mcq-options" class="mcq-grid" role="group" aria-label="Pilihan jawaban"></div>
+
+          <!-- Oral / Self-Grade Controls -->
+          <div id="quiz-oral-controls" class="oral-controls" hidden>
+            <button type="button" class="btn btn-primary btn-block" id="quiz-reveal-btn">Lihat Jawaban</button>
+            <div id="quiz-grade-btns" class="grade-row" hidden>
+              <button type="button" class="btn btn-danger btn-lg" id="quiz-wrong-btn">Salah</button>
+              <button type="button" class="btn btn-success btn-lg" id="quiz-correct-btn">Benar</button>
+            </div>
+          </div>
+
+          <div id="quiz-feedback" class="quiz-feedback" aria-live="polite" hidden></div>
+
+          <button type="button" class="btn btn-secondary btn-block" id="quiz-next-btn" hidden>Soal Berikutnya</button>
+        </div>
+
+        <!-- Result Summary View -->
+        <div id="quiz-summary" class="surface-panel" hidden>
+          <div class="summary-head">
+            <p class="muted" id="summary-subtitle">Selesai</p>
+            <h2 id="summary-title">Skor Akhir</h2>
+          </div>
+
+          <div id="summary-scores" class="summary-scores"></div>
+
+          <div id="summary-missed-wrap" class="missed-wrap" hidden>
+            <div class="missed-head">
+              <h3>Perlu diulang (<span id="missed-count">0</span>)</h3>
+              <button type="button" class="text-btn" id="star-all-missed-btn">Tandai semua sulit</button>
+            </div>
+            <ul id="summary-missed-list" class="missed-list"></ul>
+          </div>
+
+          <div class="summary-actions">
+            <button type="button" class="btn btn-primary" id="summary-retry-missed-btn" hidden>Ulangi yang Salah</button>
+            <button type="button" class="btn btn-primary" id="summary-restart-btn">Tes Lagi</button>
+            <button type="button" class="btn btn-secondary" id="summary-setup-btn">Ubah Pengaturan</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL: MABAR ONLINE (P2P) ==================== -->
+      <section id="panel-mabar" class="tab-panel" role="tabpanel" aria-labelledby="tab-mabar" hidden>
+        <!-- Entry: Create or Join -->
+        <div id="mp-entry" class="surface-panel">
+          <div class="panel-head">
+            <h2>Mabar Online (Beda Device)</h2>
+            <p class="muted">Adu cepat bareng teman secara real-time (2–8 pemain) lewat kode room atau link—tanpa daftar akun.</p>
+          </div>
+
+          <div class="field">
+            <label for="mp-player-name" class="field-label">Nama kamu</label>
+            <input type="text" id="mp-player-name" placeholder="Contoh: Raka" maxlength="20" autocomplete="given-name">
+          </div>
+
+          <div class="mp-entry-grid">
+            <div class="mp-box">
+              <h3>Buat Room Baru</h3>
+              <p class="muted">Jadi host dan atur soal untuk semua pemain.</p>
+
+              <div class="form-row two-col">
+                <div class="field">
+                  <label for="mp-filter" class="field-label">Cakupan</label>
+                  <select id="mp-filter">
+                    <option value="all">Semua (79)</option>
+                    <option value="anion">Anion (44)</option>
+                    <option value="kation">Kation (35)</option>
+                    <option value="starred" id="mp-starred-option">Sulit (0)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="mp-direction" class="field-label">Arah soal</label>
+                  <select id="mp-direction">
+                    <option value="random">Acak</option>
+                    <option value="formula-to-name">Rumus → Nama</option>
+                    <option value="name-to-formula">Nama → Rumus</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="field">
+                  <label for="mp-count" class="field-label">Jumlah soal</label>
+                  <select id="mp-count">
+                    <option value="5">5 soal</option>
+                    <option value="10" selected>10 soal</option>
+                    <option value="15">15 soal</option>
+                    <option value="20">20 soal</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="mp-timer" class="field-label">Waktu / soal</label>
+                  <select id="mp-timer">
+                    <option value="5">5 detik</option>
+                    <option value="8">8 detik</option>
+                    <option value="10" selected>10 detik</option>
+                    <option value="15">15 detik</option>
+                    <option value="20">20 detik</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="button" id="mp-create-btn" class="btn btn-primary btn-block">Buat Room</button>
+            </div>
+
+            <form id="mp-join-form" class="mp-box" novalidate>
+              <h3>Gabung Room</h3>
+              <p class="muted">Masukkan 5 karakter kode dari temanmu.</p>
+
+              <div class="field">
+                <label for="mp-room-input" class="field-label">Kode room</label>
+                <input
+                  type="text"
+                  id="mp-room-input"
+                  class="mp-code-input"
+                  placeholder="ABCDE"
+                  maxlength="5"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                >
+              </div>
+
+              <button type="submit" id="mp-join-btn" class="btn btn-secondary btn-block">Gabung</button>
+            </form>
+          </div>
+
+          <p id="mp-entry-status" class="mp-status muted" aria-live="polite" hidden></p>
+          <p id="mp-entry-error" class="form-error" role="alert" hidden></p>
+
+          <p class="mp-footnote muted">
+            Koneksi P2P via WebRTC (PeerJS). Pastikan tab host tetap terbuka selama bermain.
+          </p>
+        </div>
+
+        <!-- Lobby -->
+        <div id="mp-lobby" class="surface-panel" hidden>
+          <div class="quiz-topbar">
+            <div class="quiz-meta">
+              <span class="ion-badge" id="mp-role-badge" data-type="anion">Host</span>
+              <span id="mp-lobby-info">Menunggu pemain...</span>
+            </div>
+            <button type="button" class="text-btn danger-link" id="mp-leave-lobby-btn">Keluar</button>
+          </div>
+
+          <div class="mp-room-banner">
+            <div>
+              <span class="field-label">Kode Room</span>
+              <div class="mp-room-code" id="mp-room-code">-----</div>
+            </div>
+            <div class="mp-share-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="mp-copy-code-btn">Salin Kode</button>
+              <button type="button" class="btn btn-primary btn-sm" id="mp-copy-link-btn">Salin Link</button>
+            </div>
+          </div>
+
+          <div>
+            <p class="field-label">Pemain (<span id="mp-player-count">1</span>/8)</p>
+            <ul id="mp-player-list" class="mp-player-list"></ul>
+          </div>
+
+          <p id="mp-lobby-settings" class="muted mp-settings-summary"></p>
+          <p id="mp-lobby-notice" class="mp-status muted" aria-live="polite" hidden></p>
+
+          <button type="button" id="mp-start-btn" class="btn btn-primary btn-block btn-lg" disabled>
+            Menunggu minimal 2 pemain...
+          </button>
+          <p id="mp-guest-wait-msg" class="muted" style="text-align:center;margin:0;" hidden>
+            Menunggu host memulai pertandingan...
+          </p>
+        </div>
+
+        <!-- Active Round -->
+        <div id="mp-game" class="surface-panel" hidden>
+          <div class="quiz-topbar">
+            <div class="quiz-meta">
+              <span id="mp-progress-label">Soal 1 / 10</span>
+              <span id="mp-answered-pill" class="turn-badge">0 / 2 menjawab</span>
+            </div>
+            <button type="button" class="text-btn danger-link" id="mp-leave-game-btn">Keluar</button>
+          </div>
+
+          <div id="mp-scoreboard" class="scoreboard"></div>
+
+          <div class="timer-wrap">
+            <div class="timer-track" aria-hidden="true">
+              <div class="timer-fill" id="mp-timer-fill"></div>
+            </div>
+            <span class="timer-number" id="mp-timer-number">10</span>
+          </div>
+
+          <div class="quiz-card">
+            <div class="card-meta">
+              <span class="ion-badge" id="mp-ion-badge">Anion</span>
+              <span class="card-prompt-label" id="mp-prompt-label">Apa nama ion ini?</span>
+            </div>
+            <div class="quiz-question" id="mp-question">Cl<sup>−</sup></div>
+          </div>
+
+          <div id="mp-options" class="mcq-grid" role="group" aria-label="Pilihan jawaban mabar"></div>
+
+          <div id="mp-feedback" class="quiz-feedback" aria-live="polite" hidden></div>
+
+          <button type="button" id="mp-host-next-btn" class="btn btn-secondary btn-block" hidden>
+            Lanjut Sekarang
+          </button>
+        </div>
+
+        <!-- Match Summary / Podium -->
+        <div id="mp-summary" class="surface-panel" hidden>
+          <div class="summary-head">
+            <p class="muted">Hasil Akhir Mabar</p>
+            <h2 id="mp-winner-title">Pemenang!</h2>
+          </div>
+
+          <ol id="mp-standings" class="mp-standings"></ol>
+
+          <div id="mp-missed-wrap" class="missed-wrap" hidden>
+            <h3>Ion yang sempat keliru (<span id="mp-missed-count">0</span>)</h3>
+            <ul id="mp-missed-list" class="missed-list"></ul>
+          </div>
+
+          <div class="summary-actions">
+            <button type="button" class="btn btn-primary" id="mp-rematch-btn">Main Lagi</button>
+            <button type="button" class="btn btn-secondary" id="mp-back-lobby-btn">Ke Lobi</button>
+            <button type="button" class="btn btn-secondary" id="mp-exit-btn">Keluar Room</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL: DAFTAR ION ==================== -->
+      <section id="panel-reference" class="tab-panel" role="tabpanel" aria-labelledby="tab-reference" hidden>
+        <div class="surface-panel">
+          <div class="toolbar">
+            <div class="field search-field">
+              <label for="ref-search" class="visually-hidden">Cari rumus atau nama ion</label>
+              <input type="search" id="ref-search" placeholder="Cari rumus, nama, atau alias (mis. ferro, ClO)…">
+            </div>
+
+            <div class="chip-group" role="group" aria-label="Filter daftar ion">
+              <button type="button" class="chip is-active" data-ref-filter="all" aria-pressed="true">Semua</button>
+              <button type="button" class="chip" data-ref-filter="anion" aria-pressed="false">Anion</button>
+              <button type="button" class="chip" data-ref-filter="kation" aria-pressed="false">Kation</button>
+              <button type="button" class="chip" data-ref-filter="starred" aria-pressed="false">Sulit</button>
+            </div>
+          </div>
+
+          <p class="muted ref-count" id="ref-count">Menampilkan 79 dari 79 ion</p>
+
+          <div class="table-wrap">
+            <table class="ion-table">
+              <caption class="visually-hidden">Tabel referensi rumus dan nama anion kation</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Rumus</th>
+                  <th scope="col">Nama</th>
+                  <th scope="col">Jenis</th>
+                  <th scope="col">Golongan</th>
+                  <th scope="col"><span class="visually-hidden">Tandai sulit</span></th>
+                </tr>
+              </thead>
+              <tbody id="ref-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Data kimia telah diverifikasi (44 anion, 35 kation unik). Progres tersimpan otomatis di browser ini.</p>
+    </footer>
+  </div>
+
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
   <script src="anionkation.js"></script>
   <script src="main.js"></script>
+  <script src="multiplayer.js"></script>
 </body>
 </html>
